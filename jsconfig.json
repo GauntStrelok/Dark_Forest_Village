@@ -1,0 +1,17 @@
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "strict": true,
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler"
+  },
+  "include": [
+    "js/data/resources.js",
+    "js/data/citizen_classes.js",
+    "js/data/population_slot_cost.js",
+    "tests/types/resource_ids.js"
+  ]
+}

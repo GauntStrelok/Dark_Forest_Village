@@ -1,0 +1,14 @@
+{
+  "name": "dark-forest-village",
+  "private": true,
+  "scripts": {
+    "test": "npm run typecheck && node --experimental-vm-modules --test",
+    "typecheck": "tsc --project jsconfig.json"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2"
+  }
+}

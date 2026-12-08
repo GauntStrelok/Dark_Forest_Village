@@ -1,76 +1,101 @@
-// Inner variables:
-// - class: FontAwesome icon class
-// - default: how many of the resource you start with, 0 by default
-// - include: if it needs to be included on top, true by default
-// - reset: if this currency resets on prestige, true by default
-// - negative: if having this symbol on a die is detrimental, false by default
-// - conditional: a name of conditional that defines when the resource becomes visible, none by default
+/**
+ * @typedef {Object} ResourceDefinition
+ * @property {string} [class] FontAwesome classes; required when shown in the header.
+ * @property {number} [default=0] Finite, nonnegative starting amount.
+ * @property {boolean} [include=true] Show in the resource header.
+ * @property {boolean} [reset=true] Reset this resource on prestige.
+ * @property {boolean} [negative=false] Whether the symbol is detrimental.
+ * @property {string} [conditional] Visibility flag or condition identifier.
+ */
 
+/** Stable resource IDs used by gameplay and saves; display text belongs in metadata. */
+export const RESOURCE = Object.freeze(/** @type {const} */ ({
+    WHEAT: "wheat",
+    WOOD: "wood",
+    STONE: "stone",
+    METAL: "metal",
+    PLASTIC: "plastic",
+    PRODUCTION: "production",
+    ELECTRICITY: "electricity",
+    SCIENCE: "science",
+    MONEY: "money",
+    BUREAUCRACY: "bureaucracy",
+    ATTACK: "attack",
+    DEFENSE: "defense",
+    DETECTION: "detection",
+    DETECTION_MAX: "detection_max",
+    ATTACKS_SURVIVED: "attacks_survived",
+    HOPE: "hope"
+}));
 
-game.data.resources = {
-    "wheat": {
+/** @typedef {typeof RESOURCE[keyof typeof RESOURCE]} ResourceId */
+/** @typedef {Partial<Record<ResourceId, number>>} ResourceAmounts */
+
+/** @type {Record<ResourceId, ResourceDefinition>} */
+export const resources = {
+    [RESOURCE.WHEAT]: {
         "class": "fa-solid fa-wheat-awn",
         "default": 10 
     },
-    "wood": {
+    [RESOURCE.WOOD]: {
         "class": "fa-solid fa-tree",
         "conditional": "seen_wood"
     },
-    "stone": {
+    [RESOURCE.STONE]: {
         "class": "fa-solid fa-cube",
         "conditional": "seen_stone"
     },
-    "metal": {
+    [RESOURCE.METAL]: {
         "class": "fa-solid fa-gem",
         "conditional": "seen_metal"
     },
-    "plastic": {
+    [RESOURCE.PLASTIC]: {
         "class": "fa-solid fa-sheet-plastic",
         "conditional": "seen_plastic"
     },
-    "production": {
+    [RESOURCE.PRODUCTION]: {
         "class": "fa-solid fa-hammer",
         "conditional": "seen_production"
     },
-    "electricity": {
+    [RESOURCE.ELECTRICITY]: {
         "class": "fa-solid fa-bolt",
         "conditional": "seen_electricity"
     },
-    "science": {
+    [RESOURCE.SCIENCE]: {
         "class": "fa-solid fa-flask",
         "conditional": "seen_science"
     },
-    "money": {
+    [RESOURCE.MONEY]: {
         "class": "fa-solid fa-sack-dollar",
         "conditional": "seen_money"
     },
-    "bureaucracy": {
+    [RESOURCE.BUREAUCRACY]: {
         "class": "fa-solid fa-landmark",
         "conditional": "seen_bureaucracy"
     },
-    "attack": {
+    [RESOURCE.ATTACK]: {
         "class": "fa-solid fa-hand-fist",
         "default": 3,
         "include": false,
         "negative": true
     },
-    "defense": {
+    [RESOURCE.DEFENSE]: {
         "class": "fa-solid fa-shield-halved",
         "include": false
     },
-    "detection": {
+    [RESOURCE.DETECTION]: {
         "class": "fa-solid fa-satellite-dish",
         "include": false,
         "negative": true
     },
-    "detection_max": {
+    [RESOURCE.DETECTION_MAX]: {
         "include": false,
         "default": 10
     },
-    "attacks_survived": {
+    [RESOURCE.ATTACKS_SURVIVED]: {
         "include": false
     },
-    "hope": {
+    [RESOURCE.HOPE]: {
         "class": "fa-solid fa-sun",
         "include": false,
         "reset": false

@@ -1,4 +1,4 @@
-var constants = {};
+export const constants = {};
 
 constants.MAX_POPULATION = 36;
 constants.DICE_TOOLTIP_HOVER_DELAY = 500; // in ms

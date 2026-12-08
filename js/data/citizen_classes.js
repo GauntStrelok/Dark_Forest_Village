@@ -1,8 +1,14 @@
-// Inner variables:
-// - name: a class name
-// - upkeep: extra upkeep beyond 1 wheat
+/**
+ * @typedef {Object} CitizenClassDefinition
+ * @property {string} name Nonempty display name.
+ * @property {import('./resources.js').ResourceAmounts} [upkeep] Extra upkeep beyond one wheat:
+ * resource IDs mapped to positive integer amounts.
+ */
 
-game.data.citizen_classes = {
+import { RESOURCE } from './resources.js';
+
+/** @type {Record<string, CitizenClassDefinition>} */
+export const citizen_classes = {
     "peasant": {
         "name": "Peasant"
     },
@@ -17,7 +23,7 @@ game.data.citizen_classes = {
     },
     "specialist": {
         "name": "Specialist",
-        "upkeep": {"money": 1}
+        "upkeep": {[RESOURCE.MONEY]: 1}
     },
     "priest": {
         "name": "Priest"

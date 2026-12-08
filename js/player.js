@@ -125,10 +125,13 @@ class Player {
 
     // Game functions
 
+    /** @param {import('./data/resources.js').ResourceId} resource
+     * @param {number} amount
+     */
     add_resource(resource, amount) {
         if (game.player.resources[resource] != constants.INFINITY) game.player.resources[resource] += amount;
         // Attack is capped at 2
-        if (resource == "attack" && game.player.resources[resource] != constants.INFINITY && game.player.resources[resource] < 2) game.player.resources[resource] = 2;
+        if (resource == RESOURCE.ATTACK && game.player.resources[resource] != constants.INFINITY && game.player.resources[resource] < 2) game.player.resources[resource] = 2;
 
         // Set seen flags
         if (amount != 0) {
@@ -137,11 +140,12 @@ class Player {
         }
 
         // Update stats
-        if (resource == "hope" && amount >= 0) this.stats.hope_earned += amount;
+        if (resource == RESOURCE.HOPE && amount >= 0) this.stats.hope_earned += amount;
     }
 
     // Helpers
 
+    /** @param {import('./data/resources.js').ResourceAmounts} cost */
     can_afford(cost) {
         for (let resource in cost) {
             if (this.resources[resource] != constants.INFINITY && this.resources[resource] < cost[resource]) return false;
@@ -149,6 +153,7 @@ class Player {
         return true;
     }
 
+    /** @param {import('./data/resources.js').ResourceAmounts} cost */
     buy(cost) {
         if (!this.can_afford(cost)) return false;
         for (let resource in cost) {
@@ -188,7 +193,7 @@ class Player {
     // Resets
 
     prestige() {
-        this.add_resource("hope", game.prestige.hope_gain_formula());
+        this.add_resource(RESOURCE.HOPE, game.prestige.hope_gain_formula());
 
         if (this.year == 1) this.stats.prestiged_year_1 += 1;
         else this.stats.prestiged += 1;
@@ -222,7 +227,7 @@ class Player {
             }
 
             // Self-Sufficiency: start with a wheat
-            if (this.prestige_upgrades.self_sufficiency.level > 0) this.citizens[id].add_symbol("wheat", 1, 0);
+            if (this.prestige_upgrades.self_sufficiency.level > 0) this.citizens[id].add_symbol(RESOURCE.WHEAT, 1, 0);
         }
         this.buildings = {};
         game.elements.buildings.player_init(this);

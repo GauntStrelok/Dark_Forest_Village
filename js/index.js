@@ -1,7 +1,7 @@
 // Initialize game stuff containers
 
-var game = {};
-game.data = {};
+// Preserve static definitions installed by the ES module compatibility bridge.
+var game = globalThis.game;
 game.elements = {};
 game.tech = {};
 game.render = {};
