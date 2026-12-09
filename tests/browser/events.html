@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Event presentation integration check</title>
+<div class="total-cover no-display"></div>
+<div class="event-window no-display">
+  <h1 class="name"></h1><div class="desc"></div><div class="options"></div>
+</div>
+<pre id="status">RUNNING</pre>
+<script type="module">
+
+const status = document.querySelector('#status');
+function check(condition, message) {
+  if (!condition) throw new Error(message);
+}
+async function load(source) {
+  await new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = source;
+    script.onload = resolve;
+    script.onerror = reject;
+    document.head.append(script);
+  });
+}
+try {
+  window.game = {
+    data: {}, tech: {}, render_loop() {},
+    player: {
+      resources: { production: 0, detection: 0, wheat: 9 },
+      can_afford(cost) {
+        return Object.entries(cost).every(([id, amount]) => this.resources[id] >= amount);
+      },
+      add_resource(id, amount) { this.resources[id] += amount; }
+    }
+  };
+  await import('../../js/legacy-bridge.js');
+  await load('../../js/tech/events.js');
+  game.tech.open_event('culture_craze');
+  check(game.player.current_event === 'culture_craze' && game.tech.actions_blocked, 'Opening blocks actions');
+  check(document.querySelector('.name').textContent === game.data.events.culture_craze.name, 'Title renders');
+  check(document.querySelector('.desc p').innerHTML === game.data.events.culture_craze.description, 'Description renders');
+  const buttons = document.querySelectorAll('.options .button');
+  check(buttons[0].classList.contains('disabled'), 'Unaffordable choice is disabled');
+  check(buttons[0].querySelector('.effect i.fa-hammer'), 'Outcome renders resource icon');
+  buttons[0].click();
+  check(game.player.resources.production === 0 && game.player.current_event === 'culture_craze', 'Disabled choice cannot execute or close');
+  game.player.resources.production = 4;
+  game.tech.open_event('culture_craze');
+  const available = document.querySelector('.options .button');
+  check(!available.classList.contains('disabled'), 'Affordable choice is enabled');
+  game.player.resources.production = 0;
+  available.click();
+  check(game.player.current_event === 'culture_craze', 'Availability is rechecked on click');
+  game.player.resources.production = 4;
+  available.click();
+  check(game.player.resources.production === 0, 'Result spends resources');
+  check(game.player.current_event === null && !game.tech.actions_blocked, 'Choosing closes and unblocks');
+  check(document.querySelector('.event-window').classList.contains('no-display'), 'Window hides');
+  check(document.querySelector('.total-cover').classList.contains('no-display'), 'Cover hides');
+  game.tech.open_event('famine');
+  document.querySelector('.options .button').click();
+  check(game.player.resources.wheat === 4, 'Choice without availability predicate executes, rounding loss up');
+  game.player.resources.science = 0;
+  game.player.resources.attack = 3;
+  game.tech.open_event('stealing_science');
+  const steal = document.querySelector('.options .button');
+  check(steal.querySelector('.effect').textContent === '+6 , +2 , +3 ', 'Generated amounts preserve order');
+  check(steal.querySelectorAll('.effect .decrease').length === 2, 'Attack and Notice gains are marked harmful');
+  steal.click();
+  check(game.player.resources.science === 6 && game.player.resources.attack === 5 && game.player.resources.detection === 3, 'Displayed multi-resource choice applies each change once');
+  status.textContent = 'PASS: event descriptions, result text, availability, results, and closing';
+} catch (error) {
+  status.textContent = `FAIL: ${error.stack || error}`;
+}
+</script>
+</html>

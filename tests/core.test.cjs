@@ -213,12 +213,86 @@ test('a guaranteed eligible event applies its immediate effect and opens after a
   const { game, player, citizens } = await createGame();
   citizens([{ symbols: { wheat: 1 } }]);
   game.data.events = {
-    unavailable: { percentage: 100, possible: () => false, immediate: () => assert.fail('Ineligible event fired') },
-    gift: { percentage: 100, immediate: () => player.add_resource('wood', 5) }
+    unavailable: { percentage: 100, isEligible: () => false, onSelected: () => assert.fail('Ineligible event fired') },
+    gift: { percentage: 100, onSelected: () => player.add_resource('wood', 5) }
   };
   game.game.next_year();
   assert.equal(player.resources.wood, 5);
   assert.equal(player.current_event, 'gift');
+});
+
+test('every event choice result runs without throwing', async t => {
+  const { applyOptionResult } = await import('../js/event_effects.js');
+  const catalog = (await createGame()).game.data.events;
+  for (const [eventId, definition] of Object.entries(catalog)) {
+    for (const [optionIndex, choice] of definition.options.entries()) {
+      await t.test(`${eventId}: ${choice.text}`, async () => {
+        // Each choice gets an isolated game: a previous choice cannot remove its
+        // citizens, spend its resources, or set its once-per-run flags.
+        const { game, player, citizens } = await createGame();
+        player.year = 100;
+        for (const resourceId of Object.keys(game.data.resources)) {
+          player.resources[resourceId] = 100;
+          player.temporary_flags[`seen_${resourceId}`] = true;
+        }
+        player.resources.attack = 10;
+        player.resources.defense = 10;
+        player.resources.detection = 90;
+        player.buildings.lumberjack.built = true;
+        const workers = citizens([
+          { class: 'peasant', symbols: { wheat: 1, detection: 1 } },
+          { class: 'laborer', symbols: { production: 1 } },
+          { class: 'scientist', symbols: { science: 1 } }
+        ]);
+        // Give symbol-removal results real work on any randomly selected side.
+        for (const worker of workers) {
+          for (const side of worker.sides) side.symbols = { ...worker.sides[0].symbols };
+        }
+        const attackByEvent = {
+          vassalization: 20, civil_war: 300, new_world_plague: 150,
+          diplomatic_settlement: 20, world_war: 600
+        };
+        if (eventId in attackByEvent) player.resources.attack = attackByEvent[eventId];
+        if (eventId === 'weary_traveller') player.temporary_flags.seen_detection = false;
+        if (eventId === 'taste_of_human_flesh') player.resources.wheat = 1;
+
+        const event = game.data.events[eventId];
+        const option = event.options[optionIndex];
+        // Fail on unsuitable fixtures rather than silently skipping a choice.
+        assert.ok(!event.isEligible || event.isEligible(), 'Fixture must make the event eligible');
+        if (event.onSelected) event.onSelected();
+        assert.ok(!option.isAvailable || option.isAvailable(), 'Fixture must make the choice available');
+        assert.doesNotThrow(() => applyOptionResult(option, player));
+      });
+    }
+  }
+});
+
+test('event callbacks use the current player after player replacement', async () => {
+  const { game, player } = await createGame();
+  player.resources.wheat = 9;
+  const replacement = Object.create(player);
+  replacement.resources = { ...player.resources, wheat: 5 };
+  replacement.temporary_flags = {};
+  replacement.flags = {};
+  replacement.year = 100;
+  game.player = replacement;
+  game.data.events.famine.options[0].result();
+  game.data.events.venture_trader.onSelected();
+  assert.equal(replacement.resources.wheat, 2);
+  assert.equal(player.resources.wheat, 9);
+  assert.equal(replacement.temporary_flags.venture_trader_happened, true);
+  assert.equal(player.temporary_flags.venture_trader_happened, undefined);
+  assert.equal(game.data.events.satellite_launch.isEligible(), true);
+});
+
+test('event percentages retain first-occurrence and prestige adjustments', async () => {
+  const { game, player } = await createGame();
+  assert.equal(game.data.events.venture_trader.percentage(), 2);
+  player.temporary_flags.venture_trader_happened = true;
+  assert.equal(game.data.events.venture_trader.percentage(), 0.2);
+  game.prestige.modify_negative_event_percentage = value => value / 2;
+  assert.equal(game.data.events.famine.percentage(), 0.25);
 });
 
 test('aggressive isolationism suppresses events only while its toggle is enabled', async () => {

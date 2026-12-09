@@ -12,7 +12,7 @@ game.tech.open_event = function(event_id) {
             inner_element.textContent = game.data.events[event_id].name;
         }
         for (let inner_element of element.getElementsByClassName("desc")) {
-            inner_element.innerHTML = "<p>" + game.data.events[event_id].desc + "</p>";
+            inner_element.innerHTML = "<p>" + game.data.events[event_id].description + "</p>";
         }
         for (let inner_element of element.getElementsByClassName("options")) {
             inner_element.innerHTML = "";
@@ -20,8 +20,8 @@ game.tech.open_event = function(event_id) {
                 let option_button = document.createElement("div");
                 option_button.classList.add("button");
 
-                if ("possible" in option) {
-                    if (!option.possible()) option_button.classList.add("disabled");
+                if ("isAvailable" in option) {
+                    if (!option.isAvailable()) option_button.classList.add("disabled");
                 }
 
                 let button_text = document.createElement("p");
@@ -29,14 +29,19 @@ game.tech.open_event = function(event_id) {
                 button_text.textContent = option.text;
                 option_button.appendChild(button_text);
 
-                if ("effect" in option) {
+                const resultText = eventEffects.formatOptionResult(option);
+                if (resultText) {
                     let button_effect = document.createElement("p");
                     button_effect.classList.add("effect");
-                    button_effect.innerHTML = option.effect;
+                    button_effect.innerHTML = resultText;
                     option_button.appendChild(button_effect);
                 }
 
-                option_button.onclick = function(event) { if ("possible" in option && !option.possible()) return; if ("result" in option) option.result(); game.tech.close_event(); };
+                option_button.onclick = function() {
+                    if ("isAvailable" in option && !option.isAvailable()) return;
+                    eventEffects.applyOptionResult(option, game.player);
+                    game.tech.close_event();
+                };
                 inner_element.appendChild(option_button);
             }
         }

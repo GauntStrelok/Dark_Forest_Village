@@ -27,9 +27,13 @@ deferred classic scripts; most systems still share the global `game` object.
   Resources, citizen classes, population costs, enemy names, laws/categories,
   and research tiers are static ES modules. Their JSDoc definitions describe
   field structure; `tests/unit/data/` validates fields and cross-references.
-  Buildings, research, events, and prestige upgrades still use classic scripts.
+  Events export a `createEvents(services)` factory with explicit live runtime
+  dependencies, wired by the compatibility bridge; they do not access global game
+  state. Buildings, research, and prestige upgrades still use classic scripts.
 - `js/game/`: turn resolution, gameplay actions, and save/load orchestration.
 - `js/resource_production.js`: resource production and upkeep forecasts.
+- `js/event_effects.js`: ES module applying and formatting fixed event resource
+  changes; exposed as `eventEffects` by the compatibility bridge for the event UI.
 - `js/elements/`: UI components mixed with dice, building, research, and law rules.
 - `js/prestige/`: Hope formulas and upgrade modifiers.
 - `js/tech/`: settings, statistics, events UI, hotkeys, and tooltips.
@@ -49,6 +53,14 @@ deferred classic scripts; most systems still share the global `game` object.
   changed. Avoid unrelated restructuring.
 - Follow existing content definitions when adding buildings, research, or upgrades;
   check their interactions with production, turn processing, and prestige.
+- Event choices with fixed resource gains/losses use `resourceEffects`, a map of
+  `RESOURCE` keys to signed amounts. The shared event helpers generate outcome
+  text and apply those changes through `player.add_resource`. Use the custom
+  `resultText`/`result` pair instead for random, percentage-based, or other special
+  outcomes; do not combine the two forms. Keep affordability in `isAvailable`.
+  Event callbacks use injected services and `getPlayer()` so they follow player
+  replacement on load. Import static dependencies directly; keep legacy global
+  access confined to the bridge's service adapters.
 - Static data modules export definitions without accessing or mutating `game`.
   Document their shape with JSDoc at the top of each file and keep structure
   tests aligned with intentional schema changes. The compatibility bridge

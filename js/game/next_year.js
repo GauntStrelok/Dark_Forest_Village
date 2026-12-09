@@ -150,7 +150,7 @@ game.game.next_year = function() {
     let chance_of_no_event = 100;
     let possible_events = {};
     for (let event_id in game.data.events) {
-        if (!("possible" in game.data.events[event_id]) || game.data.events[event_id].possible()) {
+        if (!("isEligible" in game.data.events[event_id]) || game.data.events[event_id].isEligible()) {
             let percentage_chance = helpers.resolve(game.data.events[event_id].percentage);
             chance_of_no_event *= (1 - percentage_chance / 100.0);
             possible_events[event_id] = percentage_chance;
@@ -178,7 +178,7 @@ game.game.next_year = function() {
             }
         }  
 
-        if ("immediate" in game.data.events[selected_event]) game.data.events[selected_event].immediate();
+        if ("onSelected" in game.data.events[selected_event]) game.data.events[selected_event].onSelected();
         game.tech.open_event(selected_event);
     }
 
